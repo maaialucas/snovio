@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Arquitetura do Snov.io</title>
+<meta name="description" content="Mapa interativo de como o Snov.io funciona, da prospecção ao negócio. Projeto independente.">
+<meta property="og:title" content="Arquitetura do Snov.io">
+<meta property="og:description" content="Mapa interativo de como o Snov.io funciona, da prospecção ao negócio. Projeto independente.">
+<meta property="og:type" content="website">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F6FC;--sf:#fff;--ink:#1F1D2E;--mu:#615F73;--ln:#E1DEF0;--p:#7D63EC;--pd:#6E5EDB;--ps:#EEEAFD;--dk:#2D2470;--hl:#D9D0FB;--ok:#17855A;--oks:#E1F5EC;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) radial-gradient(rgba(125,99,236,.14) 1px,transparent 1px) 0 0/22px 22px;color:var(--ink);font:400 15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+#app{max-width:1240px;margin:0 auto;padding:26px 24px 44px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.lg{display:flex;align-items:center;gap:12px}
+.lg b{font-size:24px;letter-spacing:-.03em;font-weight:800;color:var(--p)}
+.pp{border:1px solid var(--ln);background:var(--sf);border-radius:99px;padding:5px 15px;font-size:13.5px;color:var(--mu)}
+.cl{color:var(--mu);font-size:13.5px;display:flex;align-items:center;gap:8px}
+.cl::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pl 1.8s infinite}
+@keyframes pl{50%{opacity:.3}}
+.ey{margin:34px 0 4px;font-size:12.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--pd)}
+.hl{font-size:clamp(28px,4.6vw,54px);line-height:1.06;letter-spacing:-.035em;font-weight:800;margin:0 0 38px;max-width:20ch}
+.hl mark{background:linear-gradient(transparent 60%,var(--hl) 60%);color:inherit;padding:0 2px}
+.dg{position:relative;display:grid;grid-template-columns:1fr 1.25fr 1fr 1.2fr;gap:0 56px;align-items:start}
+.dg>section{position:relative;z-index:1}
+#ln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0;color:var(--dk)}
+.dsh{fill:none;stroke:var(--mu);stroke-width:1.2;stroke-dasharray:4 5;opacity:.7}
+.sol{fill:none;stroke:var(--dk);stroke-width:1.6;opacity:.85}
+.mv{fill:#B9A8FF;stroke:var(--dk);stroke-width:1.4}
+.ch{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;margin-bottom:22px}
+.ch i{width:30px;height:30px;border-radius:50%;background:var(--dk);color:#fff;display:grid;place-items:center;font-style:normal;font-size:12px}
+.nd{cursor:pointer;border:0;text-align:left;opacity:.3;transition:opacity .5s,box-shadow .2s,filter .2s}
+.nd.on{opacity:1}
+.pl{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;margin-bottom:12px;border-radius:12px;padding:8px 16px;color:#fff;font-weight:600;font-size:15px;line-height:1.25}
+.pl span{flex:none;width:24px;text-align:center;font-weight:800}
+.pl:hover{filter:brightness(1.08);box-shadow:0 6px 18px rgba(45,36,112,.25)}
+.pl.dz{background:none;border:1.5px dashed var(--dk);color:var(--dk);justify-content:center;font-weight:500}
+.lk h4{margin:0;text-align:center;font-size:28px;letter-spacing:-.02em}
+.lk p{margin:2px 0 22px;text-align:center;color:var(--mu);font-size:13.5px}
+.bw{display:block;position:relative;width:min(280px,100%);height:176px;margin:14px auto 0;background:none;padding:0}
+.bw::before{content:"";position:absolute;inset:0;background:var(--ps);border:2px solid var(--dk);border-radius:0 0 50% 50%/0 0 100% 100%}
+.bw::after{content:"";position:absolute;left:-2px;right:-2px;top:-13px;height:26px;border:2px solid var(--dk);border-radius:50%;background:var(--sf)}
+.cp{position:absolute;z-index:2;background:var(--sf);border:1.5px solid var(--dk);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:500;white-space:nowrap;animation:fl 4s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-5px)}}
+.ar2{display:flex;justify-content:center;gap:56px;margin:14px 0;font-size:22px;line-height:1}
+.cd{display:flex;align-items:center;gap:14px;width:100%;position:relative;background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:14px 48px 14px 16px;margin-bottom:14px}
+.cd:hover,.br:hover{border-color:var(--p);box-shadow:0 0 0 3px var(--ps)}
+.cd i{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800;font-size:15px}
+.cd b{display:block;font-size:16.5px;letter-spacing:-.01em}
+.cd span span{color:var(--mu);font-size:13px;display:block;line-height:1.35}
+.cd::after{content:"→";position:absolute;top:10px;right:12px;width:26px;height:26px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:12px}
+.dk{margin-top:54px;background:var(--dk);color:#fff;border-radius:24px;padding:26px 20px 22px;text-align:center}
+.dk h4{margin:0;font-size:30px;letter-spacing:-.02em;color:var(--hl)}
+.dk p{margin:2px 0 12px;color:#BDB5E6;font-size:14px}
+.dk button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:12px;padding:13px 15px;margin-top:10px;font-weight:500;font-size:15px}
+.dk button:hover{background:rgba(255,255,255,.22)}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:0 56px;margin-top:50px}
+.br{position:relative;display:flex;align-items:center;gap:14px;width:100%;background:rgba(125,99,236,.07);border:1px solid var(--ln);border-radius:24px;padding:20px 22px;font-size:13.5px;color:var(--mu)}
+.br em{position:absolute;top:-10px;left:32px;background:var(--bg);padding:0 8px;font-style:normal;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+.br i{flex:none;width:42px;height:42px;border-radius:12px;background:var(--sf);display:grid;place-items:center;font-style:normal}
+.br b{display:block;font-size:18px;color:var(--ink)}
+.src{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:var(--pd)}
+.hint{margin:28px 0 0;color:var(--mu);font-size:13px}
+kbd{border:1px solid var(--ln);border-bottom-width:2px;border-radius:5px;padding:0 6px;font:inherit;font-size:12px;background:var(--sf)}
+.note{margin:10px 0 0;color:var(--mu);font-size:12px;max-width:110ch}
+.bc{display:flex;gap:6px;align-items:center;color:var(--mu);font-size:14px}
+.bc a{color:var(--pd);text-decoration:none;font-weight:600}
+.bc em{margin-left:auto;font-style:normal;font-size:12.5px}
+.dt{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:34px;margin-top:22px;align-items:start}
+.dt h2{font-size:clamp(23px,3vw,32px);line-height:1.15;margin:0 0 12px;letter-spacing:-.025em;max-width:20ch}
+.ld{font-size:16px;color:var(--mu);margin:0 0 20px;max-width:54ch}
+.pt{display:flex;gap:12px;margin-bottom:13px}
+.pt i{flex:none;width:30px;height:30px;border-radius:9px;background:var(--ps);color:var(--pd);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px}
+.pt b{display:block;font-size:14.5px}
+.pt span{color:var(--mu);font-size:14px}
+.win{background:var(--sf);border:1px solid var(--ln);border-radius:16px;overflow:hidden;position:sticky;top:16px}
+.wh{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--ln);font-size:13.5px;font-weight:700}
+.wh button{border:1px solid var(--ln);background:none;border-radius:8px;padding:3px 10px;font-size:12.5px;font-weight:500}
+.wh button:hover{border-color:var(--p);color:var(--pd)}
+#st{padding:16px;min-height:320px;display:flex;flex-direction:column;gap:8px}
+#st>*{animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.u{align-self:flex-end;background:var(--p);color:#fff;border-radius:14px 14px 3px 14px;padding:8px 12px;max-width:85%;font-size:14px}
+.c{align-self:flex-start;background:var(--ps);color:var(--pd);border-radius:99px;padding:3px 11px;font-size:13px;font-weight:500}
+.s{color:var(--mu);font-size:13.5px;padding:2px 2px 2px 12px;border-left:2px solid var(--ln)}
+.r{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px;border:1px solid var(--ln);border-radius:10px;padding:8px 12px;font-size:13.5px}
+.r span:first-child{font-weight:700}
+.r span:not(:first-child){color:var(--mu)}
+.ok{background:var(--oks);color:var(--ok);border-radius:10px;padding:9px 12px;font-weight:700;font-size:13.5px}
+.nv{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:30px;padding-top:16px;border-top:1px solid var(--ln)}
+.nv button{border:1px solid var(--ln);background:var(--sf);border-radius:10px;padding:7px 14px}
+.nv button:hover{border-color:var(--p)}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dots button{width:9px;height:9px;padding:0;border-radius:50%;border:0;background:var(--ln)}
+.dots button.a{background:var(--p);width:22px;border-radius:5px}
+@media (max-width:980px){.dg{grid-template-columns:1fr;gap:10px}#ln,.ar2,.hint{display:none}.bars{grid-template-columns:1fr;gap:26px}.nd{opacity:1}.dk{margin-top:10px}.lk p{margin-bottom:10px}.dt{grid-template-columns:1fr}.win{position:static}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.nd{opacity:1}}
+#app{padding:14px 24px 12px;max-width:1180px}
+.lg b{font-size:20px}.pp{padding:3px 12px;font-size:12.5px}.cl{font-size:12.5px}
+.ey{margin:14px 0 2px;font-size:11px}
+.hl{font-size:clamp(24px,3.4vw,38px);margin:0 0 18px;max-width:none}
+.dg{gap:0 44px}
+.ch{margin-bottom:12px;font-size:15px;gap:8px}.ch i{width:26px;height:26px;font-size:11px}
+.pl{min-height:44px;margin-bottom:8px;font-size:14px;padding:6px 14px;border-radius:10px}
+.lk h4{font-size:22px}.lk p{margin:0 0 14px;font-size:12px}
+.bw{height:132px;width:min(240px,100%);margin-top:8px}.bw::after{top:-11px;height:22px}
+.cp{font-size:11px;padding:2px 7px}
+.cp:nth-child(1){top:12px!important}.cp:nth-child(2){top:34px!important}.cp:nth-child(3){top:66px!important}.cp:nth-child(4){top:92px!important}
+.ar2{margin:6px 0;font-size:18px}
+.cd{padding:8px 40px 8px 12px;margin-bottom:8px;border-radius:14px;gap:12px}
+.cd i{width:36px;height:36px;font-size:13px;border-radius:10px}
+.cd b{font-size:14.5px}.cd span span{font-size:12px;line-height:1.25}
+.cd::after{top:8px;right:10px;width:22px;height:22px;font-size:11px}
+.dk{margin-top:30px;padding:18px 16px 16px;border-radius:20px}
+.dk h4{font-size:24px}.dk p{font-size:12.5px;margin-bottom:6px}
+.dk button{padding:10px 12px;margin-top:8px;font-size:13.5px}
+.bars{margin-top:24px;gap:0 44px}
+.br{padding:12px 18px;border-radius:20px;font-size:12px}.br i{width:34px;height:34px}.br b{font-size:15px}.br em{top:-9px;font-size:10px}
+.hint{margin:12px 0 0;font-size:12px}.note{margin:4px 0 0;font-size:11px}
+@media (max-height:800px) and (min-width:981px){.ey{display:none}.hl{font-size:30px;margin-bottom:10px}.cd{padding:6px 36px 6px 10px;margin-bottom:6px}.cd i{width:32px;height:32px}.cd span span{font-size:11.5px}.ch{margin-bottom:8px}.pl{min-height:40px;margin-bottom:6px}.dk{margin-top:16px}.bars{margin-top:16px}.br{padding:9px 16px}.hint{display:none}}
+.dsh{stroke:#A99BF0;stroke-width:1.5;opacity:.95}
+.sol{stroke-width:1.8}
+.nn{fill:var(--sf);stroke:var(--dk);stroke-width:2}
+.dsh,.sol{transition:stroke .2s,stroke-width .2s}
+.hot{stroke:var(--p)!important;stroke-width:3!important;opacity:1!important}
+.dsh.hot{stroke-dasharray:none}
+.rt{display:flex;align-items:center;gap:14px}
+.lsw{display:inline-flex;border:1px solid var(--ln);border-radius:99px;background:var(--sf);padding:2px}
+.lsw button{border:0;background:none;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;color:var(--mu)}
+.lsw button.a{background:var(--p);color:#fff}
+.bc .lsw{margin-left:12px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var B=[
+{id:"busca",s:"Database Search",w:"Database Search",u:"https://snov.io/knowledgebase/database-search-filters/",t:"Encontre quem pode comprar de você, por filtro ou por descrição.",l:"A Database Search procura prospects e companies na base do Snov.io e está disponível em todos os planos, inclusive no Trial. Você usa filtros, ou pede ao AI Assistant que monte os filtros a partir do seu ICP.",
+p:[["⌕","Prospects e Companies","Duas abas: 14 filtros para prospects e 7 para companies, como Location, Job title e Industry."],["±","Include e Exclude","Mantenha ou remova valores, como incluir Marketing Director e excluir Intern."],["↺","Skip saved","Tira dos resultados quem você já salvou antes."],["+","Direto para a lista","Salve os resultados numa lista. Adicionar prospects consome credits."]],
+d:[["u","Heads de Customer Success em empresas de software no Brasil"],["c","Job title: Head of Customer Success"],["c","Location: Brazil"],["c","Industry: Software"],["r","Ana Souza|Head de CS|Exemplo Cloud"],["r","Bruno Lima|Head de CS|Modelo Software"],["r","Carla Dias|Diretora de CS|Demo Systems"],["ok","Três prospects salvos na lista CS Brasil"]]},
+{id:"dominio",s:"Domain Search e Email Search",w:"Domain Search, Email Search e Social URL Search",u:"https://snov.io/knowledgebase/playbook-for-agencies/#how-to-upload-and-find-leads",t:"Da empresa para as pessoas, ou da pessoa para o e-mail.",l:"Cada ferramenta parte de um dado diferente. Domain Search e Email Search têm versão Single e Bulk, e todas ficam na página Finder tools.",
+p:[["@","Domain Search","Single: veja os prospects e e-mails de uma empresa pelo domínio. Bulk: envie uma lista de domínios."],["◎","Email Search","Single ou Bulk: o e-mail do lead a partir do nome e do domínio da empresa."],["in","Social URL Search","Parte de uma lista de links de perfis do LinkedIn. Só nos planos Premium."],["✓","Já verificados","Os e-mails vêm verificados e enriquecidos com dados do prospect."]],
+d:[["u","Domain Search: exemplo.com"],["s","Aba Prospects: cargo e e-mail verificado"],["r","Ana Souza|Head de CS|a***@exemplo.com"],["r","Gil Matos|CTO|g***@exemplo.com"],["u","Email Search: Helena Costa, modelo.com"],["ok","E-mail encontrado e salvo na lista"]]},
+{id:"extensoes",s:"Chrome extensions",w:"Chrome extensions",u:"https://snov.io/knowledgebase/whats-the-difference-between-free-trial-and-premium-plans/#finder",t:"O Snov.io dentro das páginas onde você já trabalha.",l:"Três extensões do Chrome levam as ferramentas para o navegador: LI Prospect Finder, Email Finder e Email Tracker.",
+p:[["in","LI Prospect Finder","Salva prospects e companies de páginas e buscas do LinkedIn, em lote, com suporte ao Sales Navigator."],["@","Email Finder","Coleta leads e contatos em sites e em páginas de resultado do Google."],["✉","Email Tracker","No Gmail: acompanha engajamento, agenda e-mails e cria lembretes de follow-up."],["↻","Prospect sync from Gmail","Sincroniza contatos do Gmail com o Snov.io pelo Email Tracker. Só nos planos Premium."]],
+d:[["u","Busca no LinkedIn aberta com o LI Prospect Finder"],["s","Salvando prospects em lote na lista Prospecção Q4"],["r","Diego Reis|VP de Vendas|Empresa Alfa"],["r","Elisa Prado|Head de RevOps|Empresa Beta"],["s","Email Finder: contatos de um site de empresa"],["ok","Prospects prontos para Enrichment & AI tools"]]},
+{id:"listas",s:"Leads",w:"Leads",u:"https://snov.io/knowledgebase/playbook-for-agencies/#how-to-upload-and-find-leads",t:"Todos os seus prospects num lugar só, com histórico.",l:"A página Leads é onde ficam as listas. Você importa prospects, verifica e-mails, limpa listas, filtra e exporta. O armazenamento de dados é ilimitado.",
+p:[["⇅","Import","Arquivos .csv ou .xls com até 100.000 linhas por arquivo. Também dá para importar do Pipedrive e do HubSpot."],["◈","Custom fields","Até 30 campos personalizados, cada um com uma variável para personalizar e-mails em massa."],["#","Tags","Você cria tags, e os prospects ganham tags automáticas conforme a campaign, como replied e unsubscribed."],["↓","Export","CSV, XLSX ou Google Sheets nos planos Premium, com filtro por status de e-mail."]],
+d:[["s","Pasta Prospecção Q4"],["r","Prospect list|CS Brasil|Pessoas"],["r","Company list|SaaS BR|Companies"],["s","Import: arquivo .csv mapeado para os campos do prospect"],["s","Tags automáticas: replied, unsubscribed"],["ok","Export em CSV, XLSX ou Google Sheets"]]},
+{id:"enriquecimento",s:"Enrichment & AI tools",w:"Enrichment & AI tools",u:"https://snov.io/knowledgebase/how-to-enrich-prospects-with-ai-assistant/",t:"Preencha colunas da lista em vez de pesquisar linha por linha.",l:"Cada enrichment grava o resultado numa coluna da sua prospect list. Eles gastam tokens, que são separados dos credits de busca e verificação.",
+p:[["@","Contatos","Find email, Find phone e Email verification. O Find phone só cobra quando acha o número."],["in","LinkedIn e empresa","Main profile details, Extra LinkedIn data e Company profile."],["✦","Clean and edit","O AI data manager cria uma coluna a partir do seu prompt e dos dados da lista."],["⌕","Fill out from web","O AI web research preenche uma coluna com pesquisa na web, como notícias da empresa."]],
+d:[["s","Lista CS Brasil: Enrichment & AI tools"],["u","Fill out from web: o que a empresa vende, em uma linha"],["r","Ana Souza|Exemplo Cloud|Backup em nuvem"],["r","Bruno Lima|Modelo Software|Gestão de frotas"],["s","Find phone: provedor Wiza ou Zeliq"],["ok","Resultados salvos em colunas da lista"]]},
+{id:"aistudio",s:"AI Studio",w:"AI Studio",u:"https://snov.io/knowledgebase/how-to-define-icp-for-your-company-and-product/",t:"Do seu produto ao rascunho do e-mail.",l:"O AI Studio usa a descrição do seu produto e o seu ICP para gerar o texto dos e-mails. Os perfis ficam na página Products & ICPs.",
+p:[["▣","Products & ICPs","Cadastre produtos e perfis de cliente ideal. Cada produto tem a sua pasta de ICPs."],["✦","ICP Generator","A IA gera 8 ICPs na primeira vez e mais 1 a cada nova geração, até 24 por produto."],["✎","Email Builder","Escolha um ICP e gere rascunhos de e-mail personalizados, com sugestão de unique selling points."],["⌕","Filtros da busca","Os detalhes do ICP servem de filtro nas Finder tools."]],
+d:[["u","Produto: plataforma de automação de vendas"],["s","ICP Generator: gerando perfis"],["r","ICP|Scaling SaaS|Head of Sales"],["r","Company size|Mid-size|50 a 250"],["s","Email Builder: rascunho a partir do ICP"],["ok","Rascunhos prontos para escolher"]]},
+{id:"verificacao",s:"Email Verifier",w:"Email Verifier",u:"https://snov.io/knowledgebase/email-verification-credits/",t:"Só envie para endereços que existem.",l:"O Email Verifier checa um endereço na hora ou uma lista inteira, com validação em 7 etapas. O resultado vira um status colorido em cada prospect, e e-mails inválidos ficam fora das campaigns.",
+p:[["●","Status","Valid email (verde), Risky email (amarelo), Invalid emails (vermelho), No email found e Not searched."],["≡","Bulk verification","Envie CSV, XLS, XLSX ou TXT com até 100.000 e-mails e salve os verificados numa lista."],["◐","Onde usar","Na página Verifier, na extensão do Chrome, na API e dentro da lista, para reverificar."],["¢","Cobrança","1 credit por resultado verde ou vermelho. Resultado amarelo não é cobrado."]],
+d:[["u","Verificar os e-mails da lista CS Brasil"],["r","ana@exemplo.com|Valid email|"],["r","bruno@modelo.com|Risky email|"],["r","carla@demo.com|Invalid email|"],["s","Reverificação de listas com mais de 3 a 6 meses"],["ok","Lote concluído e salvo na prospect list"]]},
+{id:"dnc",s:"Do-not-contact list",w:"Do-not-contact list",u:"https://snov.io/knowledgebase/how-to-verify-your-list-for-outreach/",t:"Quem nunca deve receber uma campaign.",l:"A Do-not-contact list tira contatos de qualquer campaign que use a lista. Você a adiciona nas configurações da campaign, antes de lançar.",
+p:[["⊘","O que entra","E-mails, domínios inteiros e URLs de perfis do LinkedIn."],["☰","Usos sugeridos","Descadastrados, bounces, duplicados, concorrentes e contatos internos."],["⚑","Filtros da campaign","Do not send to remove e-mails cinza e amarelos. Don’t send to email addresses that have bounced before vem ligado por padrão."],["✉","Direto do Unibox","Na pasta Bounced, Add to do-not-list envia só o e-mail que falhou."]],
+d:[["s","Configurações da campaign: Do-not-contact list"],["r","E-mail|ex-cliente@modelo.com|Bloqueado"],["r","Domínio|concorrente.com|Todos os endereços"],["r","LinkedIn|linkedin.com/in/exemplo|Bloqueado"],["s","Don’t send to email addresses that have bounced before: ligado"],["ok","A campaign deixa de enviar para esses contatos"]]},
+{id:"campanhas",s:"Email Campaigns",w:"Email Campaigns",u:"https://snov.io/knowledgebase/how-to-create-a-drip-campaign-step-by-step/",t:"Uma sequência que roda sozinha, em e-mail e LinkedIn.",l:"No editor visual você monta a sequência com cinco elementos: Email, LinkedIn, Condition, Delay e Goal. Cada campaign tem a sua página de Statistics, e o Reports dashboard reúne todas.",
+p:[["⇢","Condition","Siga caminhos diferentes se o prospect abrir, clicar ou agendar pelo Calendly."],["⚖","A/B testing","Até 15 variações em cada passo de e-mail, com resultado por variação em Statistics."],["◉","Métricas","Total recipients, Contacted, Replied, Interested, Unsubscribed e Not reached."],["⏸","Pausa automática","A campaign pausa se 15% dos últimos 100 e-mails enviados voltarem com bounce."]],
+d:[["s","Email: apresentação"],["s","Delay: 3 dias"],["s","Condition: abriu o e-mail?"],["s","Email: follow-up para quem abriu"],["s","Goal: engajado"],["r","Prévia|Ana Souza|Variáveis preenchidas"],["ok","Campaign lançada, com Statistics por campaign"]]},
+{id:"liauto",s:"LinkedIn Automation",w:"LinkedIn Automation",u:"https://snov.io/knowledgebase/faq-linkedin-automation/",t:"A abordagem no LinkedIn, dentro dos limites da conta.",l:"A LinkedIn Automation acrescenta ações de LinkedIn às sequências: visitar perfil, curtir posts, seguir, enviar convite, mensagem e InMail. Cada conta de LinkedIn ocupa um slot.",
+p:[["⚑","Limits","Fixos, definidos pelo SSI, ou flexíveis, com mínimo e máximo por ação."],["↗","Warm-up mode","Exemplo recomendado: começar com 2 convites por dia e subir 1 por dia, até 20 ou 30."],["⌖","Proteção da conta","Proxy por slot, fuso horário por conta e retirada automática de convites pendentes."],["⚇","LinkedIn slots","Um por conta de LinkedIn. Você compra à parte do plano, a qualquer momento."]],
+d:[["s","Sequência com ações de LinkedIn"],["r","1|Visitar perfil|Ana Souza"],["r","2|Enviar convite|Ana Souza"],["r","3|Curtir posts|1 a 5 posts"],["r","4|Mensagem|Após o aceite"],["s","Limits flexíveis e Warm-up mode ativos"],["ok","Ações dentro dos limites da conta"]]},
+{id:"unibox",s:"Unibox",w:"Unibox",u:"https://snov.io/knowledgebase/how-to-manage-inboxes-and-email-threads-in-unibox/",t:"Todas as respostas num lugar só.",l:"O Unibox reúne e-mails e mensagens do LinkedIn sincronizados das contas conectadas, inclusive as respostas das campaigns.",
+p:[["▤","Pastas","Inbox, Sent, Starred e Bounced."],["⌕","Filtros","Por campaign, por conta de e-mail ou de LinkedIn, e só prospects do Snov.io."],["✎","Enviar","E-mail avulso, mensagem de LinkedIn ou InMail, direto do Unibox."],["☺","Sentiment analysis","Interested, Maybe ou Not interested. A análise automática depende do plano."]],
+d:[["r","Ana Souza|E-mail|Posso ver a proposta?"],["r","Bruno Lima|LinkedIn|Vamos falar semana que vem"],["s","Pasta Starred para as conversas importantes"],["s","Pasta Bounced: Add to do-not-list"],["s","Sentiment analysis: Interested"],["ok","Resposta enviada pela conta que fez o contato"]]},
+{id:"crm",s:"Sales CRM",w:"Sales CRM",u:"https://snov.io/knowledgebase/complete-guide-to-snov-io-for-marketing-teams/#workflow",t:"A resposta vira deal, e o deal vira tarefa.",l:"O CRM nativo do Snov.io tem pipelines personalizáveis, deals e calendar para reuniões. Você também pode sincronizar com HubSpot ou Pipedrive.",
+p:[["▥","Pipelines e deals","Crie pipelines e acompanhe cada lead do primeiro contato ao fechamento."],["◈","Deals em massa","Crie deals a partir dos recipients de uma campaign ou de uma prospect list."],["☑","Calendar e tasks","Agende e gerencie reuniões e tarefas ligadas a deals e contatos."],["⇄","Sync","Se preferir o CRM deles, sincronize com HubSpot ou Pipedrive."]],
+d:[["s","Pipeline Vendas: Contato, Proposta, Fechado"],["r","Deal|Exemplo Cloud|Contato"],["r","Deal|Exemplo Cloud|Proposta"],["s","Task: ligar na quinta"],["ok","Deal movido de etapa, com histórico do prospect"]]},
+{id:"notetaker",s:"AI notetaker",w:"AI notetaker (Jevu)",u:"https://snov.io/knowledgebase/tools-overview/#ai-notetaker",t:"A call vira resumo, e o resumo vira deal.",l:"O AI notetaker se chama Jevu. Ele entra nas suas calls e entrega resumo, pontos principais e itens de ação. Você sincroniza o resultado com os deals do Snov.io.",
+p:[["●","Call recording","Conecte o Google Calendar ou o Zoom e o bot entra na call. Também dá para enviar gravações antigas."],["▤","Call analytics","Resumo, transcrição completa e análise com decisões, tarefas e call score."],["?","Ask about a call","Pergunte à Jevu AI o que foi discutido ou o que dizer no follow-up."],["⇄","Sync to Snov.io","Adicione a nota a um deal, ou crie prospect e deal a partir dela. Cada item de ação pode virar uma task."]],
+d:[["s","Jevu conectado ao Google Calendar"],["s","Call gravada pelo bot"],["r","Resumo|Pontos principais|Itens de ação"],["u","Ask about a call: o que combinamos sobre o prazo?"],["s","Sync to Snov.io: nota no deal"],["ok","Uma task criada para cada item de ação"]]},
+{id:"ia",s:"AI Assistant",w:"AI Assistant e MCP",u:"https://snov.io/knowledgebase/what-you-can-do-with-snov-io-mcp/",t:"Peça em português e a IA faz o trabalho de configuração.",l:"O AI Assistant é um chat dentro do Snov.io. O MCP conecta a sua conta a uma IA externa, como Claude, ChatGPT ou Gemini, pelo endereço mcp.snov.io/mcp.",
+p:[["✦","AI Assistant","Monta listas, verifica e-mails, enriquece, configura Campaigns, traz Reports e lê o Unibox."],["↯","MCP","Funciona com Claude, Claude Code, ChatGPT e Gemini. Exige um plano Sales Suite ou LinkedIn Automation ativo."],["▤","Áreas do MCP","Lead Finder, Enrichment, Email Verifier, Lists and prospects, Campaigns, Email senders, Unibox, LinkedIn Automation, CRM e Team and tasks."],["¢","Consumo","Ações que buscam ou verificam dados gastam credits ou tokens."]],
+d:[["u","Crie a lista CS Brasil e verifique os e-mails"],["c","Lists and prospects"],["c","Email Verifier"],["ok","Lista criada e e-mails em verificação"],["s","Ações no LinkedIn e envios agem na sua conta de verdade"]]},
+{id:"integracoes",s:"Integrations and API",w:"Integrations and API",u:"https://snov.io/knowledgebase/complete-guide-to-snov-io-for-marketing-teams/#workflow",t:"Os leads fluem para as ferramentas que o seu time já usa.",l:"Em Integrations você escolhe a ferramenta e segue os passos de conexão. O que sincroniza depende de cada integração.",
+p:[["⇄","HubSpot","Sincroniza contatos, atualiza etapas de deals e dispara sequências a partir de workflows do HubSpot."],["⇄","Pipedrive","Integração nativa para importar e gerenciar leads."],["⚡","Zapier e Make","Conecte o Snov.io a mais de 5.000 ferramentas, sem código."],["⌘","API e data export","Há API de Email Finder e de Email Verifier, e exportação de dados."]],
+d:[["s","Integrations: escolher a ferramenta"],["r","HubSpot|Dados do contato|Sincronizado"],["r","HubSpot|Status do e-mail|Sincronizado"],["r","HubSpot|Atividade da campaign|opened, clicked, replied"],["ok","Leads fluindo para o seu CRM"]]},
+{id:"entregabilidade",s:"Deliverability",w:"Deliverability",u:"https://snov.io/knowledgebase/snov-io-email-warm-up-tool/",t:"Prepare as contas de e-mail antes de enviar.",l:"A página Deliverability reúne o que prepara os seus remetentes: Email Warm-up, Deliverability Check e Done-for-you mailboxes.",
+p:[["♨","Email Warm-up","Funciona com qualquer provedor. Há Progressive warm-up (de 2 a 40 e-mails por dia) e Steady warm-up (40 por dia). Cada conta ocupa 1 warm-up slot."],["⚕","Deliverability Check","Domain health check, Email placement test, Spam word check, Files and links, SpamAssassin score e Domain and IP Blacklist detection. Cada teste custa 50 credits."],["▣","Done-for-you mailboxes","Add-on que compra domínios e Google mailboxes numa configuração só, com DNS e custom tracking domain prontos."],["⌁","Custom tracking domain","Um domínio seu para rastrear aberturas e cliques."]],
+d:[["r","Conta|contato@exemplo.com|Conectada"],["s","Email Warm-up: Progressive warm-up para conta nova"],["s","Warm-up dashboard: deliverability score e Saved from Spam"],["s","Deliverability Check: Domain health e Email placement test"],["r","Email placement|Inbox|Categories e Spam"],["ok","Relatório com Issues to fix e Recommendations"]]},
+{id:"equipe",s:"Teamwork",w:"Teamwork e quotas do plano",u:"https://snov.io/knowledgebase/how-does-the-teamwork-feature-function/",t:"Quem usa, e o que cada plano libera.",l:"No Teamwork, o Team Leader convida membros na página My Team. Todos os planos pagos, inclusive o Starter, têm Teamwork completo e team seats ilimitados.",
+p:[["⚇","Roles e permissions","O Team Leader vê tudo. O Team Member vê Team records ou só Personal records. Allow export controla os downloads."],["◎","Dois workspaces","Quem entra num time ganha o workspace Team e mantém o Personal, que fica privado."],["¢","Credits, Unique recipients e Tokens","Credits servem para busca e verificação. Unique recipients contam uma vez por mês por pessoa contatada. Tokens vão para Enrichment e IA."],["♨","Slots","Warm-up slots (um por conta de e-mail, ilimitados nos planos Pro) e LinkedIn slots (um por conta, comprados à parte)."]],
+d:[["r","My Team|Team Leader|Todos os dados"],["r","Permissão|Team Member|Team records"],["s","Allow export: ligado"],["s","Team statistics: prospects adicionados, e-mails enviados, open e reply rates"],["r","Quota|Credits|Busca e verificação"],["r","Quota|Tokens|Enrichment e IA"],["ok","Cada recurso consome a quota certa"]]}
+];
+var BE={
+busca:{t:"Find who can buy from you, by filter or by description.",l:"Database Search looks for prospects and companies in the Snov.io database and is available on all plans, including Trial. You use filters, or ask the AI Assistant to build them from your ICP.",p:[["Prospects and Companies","Two tabs: 14 filters for prospects and 7 for companies, such as Location, Job title and Industry."],["Include and Exclude","Keep or remove values, like including Marketing Director and excluding Intern."],["Skip saved","Removes from the results anyone you already saved."],["Straight to the list","Save the results to a list. Adding prospects uses credits."]],d:[["u","Heads of Customer Success at software companies in Brazil"],["c","Job title: Head of Customer Success"],["c","Location: Brazil"],["c","Industry: Software"],["r","Ana Souza|Head of CS|Exemplo Cloud"],["r","Bruno Lima|Head of CS|Modelo Software"],["r","Carla Dias|Director of CS|Demo Systems"],["ok","Three prospects saved to the CS Brazil list"]]},
+dominio:{s:"Domain Search and Email Search",w:"Domain Search, Email Search and Social URL Search",t:"From the company to the people, or from the person to the email.",l:"Each tool starts from a different piece of data. Domain Search and Email Search come in Single and Bulk versions, and all of them live on the Finder tools page.",p:[["Domain Search","Single: see a company’s prospects and emails by domain. Bulk: send a list of domains."],["Email Search","Single or Bulk: the lead’s email from their name and the company domain."],["Social URL Search","Starts from a list of LinkedIn profile links. Premium plans only."],["Already verified","Emails come verified and enriched with prospect data."]],d:[["u","Domain Search: exemplo.com"],["s","Prospects tab: job title and verified email"],["r","Ana Souza|Head of CS|a***@exemplo.com"],["r","Gil Matos|CTO|g***@exemplo.com"],["u","Email Search: Helena Costa, modelo.com"],["ok","Email found and saved to the list"]]},
+extensoes:{t:"Snov.io inside the pages where you already work.",l:"Three Chrome extensions bring the tools into your browser: LI Prospect Finder, Email Finder and Email Tracker.",p:[["LI Prospect Finder","Saves prospects and companies from LinkedIn pages and searches in bulk, with Sales Navigator support."],["Email Finder","Collects leads and contacts on websites and Google results pages."],["Email Tracker","In Gmail: tracks engagement, schedules emails and sets follow-up reminders."],["Prospect sync from Gmail","Syncs Gmail contacts to Snov.io through Email Tracker. Premium plans only."]],d:[["u","LinkedIn search open with LI Prospect Finder"],["s","Saving prospects in bulk to the Q4 Outreach list"],["r","Diego Reis|VP of Sales|Empresa Alfa"],["r","Elisa Prado|Head of RevOps|Empresa Beta"],["s","Email Finder: contacts from a company website"],["ok","Prospects ready for Enrichment & AI tools"]]},
+listas:{t:"All your prospects in one place, with history.",l:"The Leads page is where your lists live. You import prospects, verify emails, clean lists, filter and export. Data storage is unlimited.",p:[["Import",".csv or .xls files with up to 100,000 rows each. You can also import from Pipedrive and HubSpot."],["Custom fields","Up to 30 custom fields, each with a variable to personalize emails in bulk."],["Tags","You create tags, and prospects get automatic tags as the campaign runs, like replied and unsubscribed."],["Export","CSV, XLSX or Google Sheets on Premium plans, filtered by email status."]],d:[["s","Folder Q4 Outreach"],["r","Prospect list|CS Brazil|People"],["r","Company list|SaaS BR|Companies"],["s","Import: .csv file mapped to prospect fields"],["s","Automatic tags: replied, unsubscribed"],["ok","Export to CSV, XLSX or Google Sheets"]]},
+enriquecimento:{t:"Fill in list columns instead of researching row by row.",l:"Each enrichment writes its result to a column of your prospect list. They spend tokens, which are separate from the credits used for search and verification.",p:[["Contacts","Find email, Find phone and Email verification. Find phone only charges when it finds the number."],["LinkedIn and company","Main profile details, Extra LinkedIn data and Company profile."],["Clean and edit","The AI data manager creates a column from your prompt and the list data."],["Fill out from web","The AI web research fills a column with web research, like company news."]],d:[["s","CS Brazil list: Enrichment & AI tools"],["u","Fill out from web: what the company sells, in one line"],["r","Ana Souza|Exemplo Cloud|Cloud backup"],["r","Bruno Lima|Modelo Software|Fleet management"],["s","Find phone: Wiza or Zeliq provider"],["ok","Results saved to list columns"]]},
+aistudio:{t:"From your product to the email draft.",l:"AI Studio uses your product description and your ICP to generate email copy. Profiles live on the Products & ICPs page.",p:[["Products & ICPs","Register products and ideal customer profiles. Each product has its own ICP folder."],["ICP Generator","The AI generates 8 ICPs the first time and 1 more per new generation, up to 24 per product."],["Email Builder","Pick an ICP and generate personalized email drafts, with suggested unique selling points."],["Search filters","ICP details work as filters in the Finder tools."]],d:[["u","Product: sales automation platform"],["s","ICP Generator: generating profiles"],["r","ICP|Scaling SaaS|Head of Sales"],["r","Company size|Mid-size|50 to 250"],["s","Email Builder: draft from the ICP"],["ok","Drafts ready to choose from"]]},
+verificacao:{t:"Only send to addresses that exist.",l:"Email Verifier checks one address on the spot or a whole list, with 7-step validation. The result becomes a colored status on each prospect, and invalid emails stay out of campaigns.",p:[["Status","Valid email (green), Risky email (yellow), Invalid emails (red), No email found and Not searched."],["Bulk verification","Upload CSV, XLS, XLSX or TXT with up to 100,000 emails and save the verified ones to a list."],["Where to use it","On the Verifier page, in the Chrome extension, in the API and inside the list, to re-verify."],["Billing","1 credit per green or red result. Yellow results are not charged."]],d:[["u","Verify the emails in the CS Brazil list"],["r","ana@exemplo.com|Valid email|"],["r","bruno@modelo.com|Risky email|"],["r","carla@demo.com|Invalid email|"],["s","Re-verifying lists older than 3 to 6 months"],["ok","Batch finished and saved to the prospect list"]]},
+dnc:{t:"Who should never receive a campaign.",l:"The Do-not-contact list removes contacts from any campaign that uses it. You add it in the campaign settings, before launching.",p:[["What goes in","Emails, whole domains and LinkedIn profile URLs."],["Suggested uses","Unsubscribes, bounces, duplicates, competitors and internal contacts."],["Campaign filters","Do not send to removes gray and yellow emails. Don’t send to email addresses that have bounced before is on by default."],["Straight from Unibox","In the Bounced folder, Add to do-not-list sends only the email that failed."]],d:[["s","Campaign settings: Do-not-contact list"],["r","Email|ex-cliente@modelo.com|Blocked"],["r","Domain|concorrente.com|All addresses"],["r","LinkedIn|linkedin.com/in/exemplo|Blocked"],["s","Don’t send to email addresses that have bounced before: on"],["ok","The campaign stops sending to these contacts"]]},
+campanhas:{t:"A sequence that runs on its own, over email and LinkedIn.",l:"In the visual editor you build the sequence from five elements: Email, LinkedIn, Condition, Delay and Goal. Each campaign has its own Statistics page, and the Reports dashboard brings them all together.",p:[["Condition","Take different paths if the prospect opens, clicks or books through Calendly."],["A/B testing","Up to 15 variations per email step, with results by variation in Statistics."],["Metrics","Total recipients, Contacted, Replied, Interested, Unsubscribed and Not reached."],["Automatic pause","The campaign pauses if 15% of the last 100 emails sent bounce."]],d:[["s","Email: introduction"],["s","Delay: 3 days"],["s","Condition: opened the email?"],["s","Email: follow-up for those who opened"],["s","Goal: engaged"],["r","Preview|Ana Souza|Variables filled in"],["ok","Campaign launched, with Statistics per campaign"]]},
+liauto:{t:"LinkedIn outreach, within the account’s limits.",l:"LinkedIn Automation adds LinkedIn actions to sequences: visit profile, like posts, follow, send invite, message and InMail. Each LinkedIn account takes up one slot.",p:[["Limits","Fixed, set by SSI, or flexible, with a minimum and maximum per action."],["Warm-up mode","Recommended example: start with 2 invites a day and add 1 per day, up to 20 or 30."],["Account protection","Proxy per slot, time zone per account and automatic withdrawal of pending invites."],["LinkedIn slots","One per LinkedIn account. You buy them separately from the plan, at any time."]],d:[["s","Sequence with LinkedIn actions"],["r","1|Visit profile|Ana Souza"],["r","2|Send invite|Ana Souza"],["r","3|Like posts|1 to 5 posts"],["r","4|Message|After acceptance"],["s","Flexible limits and Warm-up mode on"],["ok","Actions within the account’s limits"]]},
+unibox:{t:"All replies in one place.",l:"Unibox gathers emails and LinkedIn messages synced from your connected accounts, including campaign replies.",p:[["Folders","Inbox, Sent, Starred and Bounced."],["Filters","By campaign, by email or LinkedIn account, and only Snov.io prospects."],["Send","A one-off email, a LinkedIn message or an InMail, straight from Unibox."],["Sentiment analysis","Interested, Maybe or Not interested. Automatic analysis depends on the plan."]],d:[["r","Ana Souza|Email|Can I see the proposal?"],["r","Bruno Lima|LinkedIn|Let’s talk next week"],["s","Starred folder for the important conversations"],["s","Bounced folder: Add to do-not-list"],["s","Sentiment analysis: Interested"],["ok","Reply sent from the account that made the contact"]]},
+crm:{t:"The reply becomes a deal, and the deal becomes a task.",l:"The native Snov.io CRM has customizable pipelines, deals and a calendar for meetings. You can also sync with HubSpot or Pipedrive.",p:[["Pipelines and deals","Build pipelines and follow each lead from first contact to close."],["Bulk deals","Create deals from a campaign’s recipients or from a prospect list."],["Calendar and tasks","Schedule and manage meetings and tasks linked to deals and contacts."],["Sync","If you prefer their CRM, sync with HubSpot or Pipedrive."]],d:[["s","Sales pipeline: Contact, Proposal, Closed"],["r","Deal|Exemplo Cloud|Contact"],["r","Deal|Exemplo Cloud|Proposal"],["s","Task: call on Thursday"],["ok","Deal moved to the next stage, with the prospect’s history"]]},
+notetaker:{t:"The call becomes a summary, and the summary becomes a deal.",l:"The AI notetaker is called Jevu. It joins your calls and delivers a summary, key points and action items. You sync the result to your Snov.io deals.",p:[["Call recording","Connect Google Calendar or Zoom and the bot joins the call. You can also upload past recordings."],["Call analytics","Summary, full transcript and an analysis with decisions, tasks and a call score."],["Ask about a call","Ask Jevu AI what was discussed or what to say in your follow-up."],["Sync to Snov.io","Add the note to a deal, or create a prospect and deal from it. Each action item can become a task."]],d:[["s","Jevu connected to Google Calendar"],["s","Call recorded by the bot"],["r","Summary|Key points|Action items"],["u","Ask about a call: what did we agree on the deadline?"],["s","Sync to Snov.io: note on the deal"],["ok","One task created for each action item"]]},
+ia:{w:"AI Assistant and MCP",t:"Ask in plain language and the AI does the setup work.",l:"The AI Assistant is a chat inside Snov.io. MCP connects your account to an external AI, like Claude, ChatGPT or Gemini, through the address mcp.snov.io/mcp.",p:[["AI Assistant","Builds lists, verifies emails, enriches, sets up Campaigns, brings Reports and reads Unibox."],["MCP","Works with Claude, Claude Code, ChatGPT and Gemini. Requires an active Sales Suite or LinkedIn Automation plan."],["MCP areas","Lead Finder, Enrichment, Email Verifier, Lists and prospects, Campaigns, Email senders, Unibox, LinkedIn Automation, CRM and Team and tasks."],["Usage","Actions that search or verify data spend credits or tokens."]],d:[["u","Create the CS Brazil list and verify the emails"],["c","Lists and prospects"],["c","Email Verifier"],["ok","List created and emails being verified"],["s","LinkedIn actions and sends act on your real account"]]},
+integracoes:{t:"Leads flow into the tools your team already uses.",l:"In Integrations you pick the tool and follow the connection steps. What syncs depends on each integration.",p:[["HubSpot","Syncs contacts, updates deal stages and triggers sequences from HubSpot workflows."],["Pipedrive","Native integration to import and manage leads."],["Zapier and Make","Connect Snov.io to more than 5,000 tools, no code."],["API and data export","There is an Email Finder API and an Email Verifier API, plus data export."]],d:[["s","Integrations: pick the tool"],["r","HubSpot|Contact data|Synced"],["r","HubSpot|Email status|Synced"],["r","HubSpot|Campaign activity|opened, clicked, replied"],["ok","Leads flowing into your CRM"]]},
+entregabilidade:{t:"Get your email accounts ready before sending.",l:"The Deliverability page brings together what prepares your senders: Email Warm-up, Deliverability Check and Done-for-you mailboxes.",p:[["Email Warm-up","Works with any provider. There is Progressive warm-up (from 2 to 40 emails a day) and Steady warm-up (40 a day). Each account takes 1 warm-up slot."],["Deliverability Check","Domain health check, Email placement test, Spam word check, Files and links, SpamAssassin score and Domain and IP Blacklist detection. Each test costs 50 credits."],["Done-for-you mailboxes","An add-on that buys domains and Google mailboxes in one setup, with DNS and custom tracking domain ready."],["Custom tracking domain","A domain of your own to track opens and clicks."]],d:[["r","Account|contato@exemplo.com|Connected"],["s","Email Warm-up: Progressive warm-up for a new account"],["s","Warm-up dashboard: deliverability score and Saved from Spam"],["s","Deliverability Check: Domain health and Email placement test"],["r","Email placement|Inbox|Categories and Spam"],["ok","Report with Issues to fix and Recommendations"]]},
+equipe:{w:"Teamwork and plan quotas",t:"Who uses it, and what each plan unlocks.",l:"In Teamwork, the Team Leader invites members on the My Team page. All paid plans, including Starter, have full Teamwork and unlimited team seats.",p:[["Roles and permissions","The Team Leader sees everything. A Team Member sees Team records or only Personal records. Allow export controls downloads."],["Two workspaces","Whoever joins a team gets the Team workspace and keeps the Personal one, which stays private."],["Credits, Unique recipients and Tokens","Credits cover search and verification. Unique recipients count once a month per person contacted. Tokens go to Enrichment and AI."],["Slots","Warm-up slots (one per email account, unlimited on Pro plans) and LinkedIn slots (one per account, bought separately)."]],d:[["r","My Team|Team Leader|All data"],["r","Permission|Team Member|Team records"],["s","Allow export: on"],["s","Team statistics: prospects added, emails sent, open and reply rates"],["r","Quota|Credits|Search and verification"],["r","Quota|Tokens|Enrichment and AI"],["ok","Each feature uses the right quota"]]}
+};
+var T={pt:{arch:"Arquitetura",click:"Clique em qualquer bloco para abrir",ey:"Como o Snov.io funciona",h1:"Do prospect ao negócio, ",h2:"numa conta só",c:["Fontes","Armazenamento","Verificação","Ação"],imp:"Import: CSV, HubSpot e Pipedrive",lead:"Prospect lists e company lists",enr:"Find phone, perfil, empresa e IA",stu:"Products & ICPs e Email Builder",dk:"Checagem antes do envio",rv:"Reverificação de listas",rs:["Chat no app e MCP","Sequências e Reports","Convites, mensagens e visitas","E-mail e LinkedIn na mesma caixa","Pipelines, deals e calendar","Resumo e itens de ação das calls","HubSpot, Pipedrive, Zapier e Make"],ch:["CS Brasil","SaaS BR","Prospecção Q4","Tags"],un:"Por baixo de tudo",bd:["Email Warm-up, Deliverability Check e Done-for-you mailboxes","My Team, credits, tokens e slots"],hint:"<kbd>→</kbd> começar o tour · <kbd>Esc</kbd> volta ao mapa · <kbd>F</kbd> tela cheia",note:"Projeto independente, sem vínculo oficial com o Snov.io. Os exemplos usam dados fictícios. Os fatos vêm da central de ajuda do Snov.io (snov.io/knowledgebase).",src:"Ver na central de ajuda do Snov.io ↗",rp:"↻ Repetir",of:"de"},
+en:{arch:"Architecture",click:"Click any block to open",ey:"How Snov.io works",h1:"From prospect to deal, ",h2:"in one account",c:["Sources","Storage","Verification","Action"],imp:"Import: CSV, HubSpot and Pipedrive",lead:"Prospect lists and company lists",enr:"Find phone, profile, company and AI",stu:"Products & ICPs and Email Builder",dk:"Checks before sending",rv:"List re-verification",rs:["Chat in the app and MCP","Sequences and Reports","Invites, messages and visits","Email and LinkedIn in one inbox","Pipelines, deals and calendar","Call summaries and action items","HubSpot, Pipedrive, Zapier and Make"],ch:["CS Brazil","SaaS BR","Q4 Outreach","Tags"],un:"Under it all",bd:["Email Warm-up, Deliverability Check and Done-for-you mailboxes","My Team, credits, tokens and slots"],hint:"<kbd>→</kbd> start the tour · <kbd>Esc</kbd> back to the map · <kbd>F</kbd> fullscreen",note:"Independent project, not officially affiliated with Snov.io. Examples use fictional data. Facts come from the Snov.io help center (snov.io/knowledgebase).",src:"See it in the Snov.io help center ↗",rp:"↻ Replay",of:"of"}};
+var L="pt";try{L=localStorage.getItem("snov-lang")||((navigator.language||"pt").slice(0,2)=="pt"?"pt":"en")}catch(e){}
+function bl(b){if(L=="pt")return b;var e=BE[b.id],m={};for(var k in b)m[k]=b[k];m.s=e.s||b.s;m.w=e.w||b.w;m.t=e.t;m.l=e.l;m.p=b.p.map(function(p,i){return [p[0],e.p[i][0],e.p[i][1]]});m.d=e.d;return m}
+function sw(){return '<span class="lsw"><button data-l="pt"'+(L=="pt"?' class="a"':'')+'>PT</button><button data-l="en"'+(L=="en"?' class="a"':'')+'>EN</button></span>'}
+var app=document.getElementById("app"),tm=[];
+function nd(c,id,h,s){return '<button class="nd '+c+'" data-id="'+id+'"'+(s?' style="'+s+'"':'')+'>'+h+'</button>'}
+function map(){
+tm.forEach(clearTimeout);tm=[];
+var t=T[L],P=[['busca','⌕','Database Search','#7D63EC'],['dominio','@','Domain Search','#5E6BE0'],['dominio','✉','Email Search','#9B6BE8'],['extensoes','in','Chrome extensions','#6E5EDB']],
+R=[['ia','✦','AI Assistant','#1F1D2E'],['campanhas','✉','Email Campaigns','#7D63EC'],['liauto','in','LinkedIn Automation','#5E6BE0'],['unibox','▤','Unibox','#9B6BE8'],['crm','▥','Sales CRM','#2D2470'],['notetaker','●','AI notetaker','#6E5EDB'],['integracoes','⇄','Integrations and API','#4B3FA8']],
+K=['left:14px;top:20px','right:16px;top:46px;animation-delay:-1s','left:30px;top:86px;animation-delay:-2s','right:70px;top:120px;animation-delay:-3s'],
+Q=[['verificacao','▣','Bulk verification'],['verificacao','↻',t.rv],['dnc','⊘','Do-not-contact list']],
+ch=function(n,x){return '<div class="ch"><i>'+n+'</i>'+x+'</div>'};
+app.innerHTML='<div class="hd"><div class="lg"><b>Snov.io</b><span class="pp">'+t.arch+'</span></div><div class="rt"><span class="cl">'+t.click+'</span>'+sw()+'</div></div><p class="ey">'+t.ey+'</p><h1 class="hl">'+t.h1+'<mark>'+t.h2+'</mark>.</h1>'
++'<div class="dg"><svg id="ln"></svg>'
++'<section>'+ch('01',t.c[0])+P.map(function(p){return nd('pl',p[0],'<span>'+p[1]+'</span>'+p[2],'background:'+p[3])}).join('')+nd('pl dz','listas',t.imp)+'</section>'
++'<section class="lk">'+ch('02',t.c[1])+'<h4>Leads</h4><p>'+t.lead+'</p>'+nd('bw','listas',K.map(function(k,i){return '<span class="cp" style="'+k+'">▤ '+t.ch[i]+'</span>'}).join(''))+'<div class="ar2"><span>↓</span><span>↑</span></div>'+nd('cd','enriquecimento','<i style="background:#E7E3FA;color:#2D2470">✦</i><span><b>Enrichment & AI tools</b><span>'+t.enr+'</span></span>')+nd('cd','aistudio','<i style="background:#E7E3FA;color:#2D2470">✎</i><span><b>AI Studio</b><span>'+t.stu+'</span></span>')+'</section>'
++'<section>'+ch('03',t.c[2])+'<div class="dk nd"><h4>Email Verifier</h4><p>'+t.dk+'</p>'+Q.map(function(q){return '<button data-id="'+q[0]+'"><span>'+q[1]+'</span>'+q[2]+'</button>'}).join('')+'</div></section>'
++'<section>'+ch('04',t.c[3])+R.map(function(r,i){return nd('cd rc',r[0],'<i style="background:'+r[3]+'">'+r[1]+'</i><span><b>'+r[2]+'</b><span>'+t.rs[i]+'</span></span>')}).join('')+'</section></div>'
++'<div class="bars">'+nd('br','entregabilidade','<em>'+t.un+'</em><i>♨</i><span><b>Deliverability</b>'+t.bd[0]+'</span>')+nd('br','equipe','<em>'+t.un+'</em><i>⚇</i><span><b>Teamwork</b>'+t.bd[1]+'</span>')+'</div>'
++'<p class="hint">'+t.hint+'</p><p class="note">'+t.note+'</p>';
+document.querySelectorAll('.nd').forEach(function(el,i){tm.push(setTimeout(function(){el.classList.add('on')},100+i*100))});
+draw();
+}
+function draw(){
+var g=document.querySelector('.dg'),s=document.getElementById('ln');
+if(!g||!s||innerWidth<=980)return;
+var o=g.getBoundingClientRect(),n=0,dots='',nodes='',reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,
+h='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>';
+function pt(el,sd,dx){var r=el.getBoundingClientRect();return [(sd=='r'?r.right+dx:r.left-dx)-o.left,r.top+r.height/2-o.top]}
+function cv(a,b,k){var d=(b[0]-a[0])*k;return 'M'+a+' C'+(a[0]+d)+','+a[1]+' '+(b[0]-d)+','+b[1]+' '+b}
+function path(p,cl,key,mk){n++;h+='<path id="p'+n+'" d="'+p+'" class="'+cl+'" data-k="'+key+'"'+(mk?' marker-end="url(#ah)"':'')+'/>';if(!reduce)dots+='<circle r="3.5" class="mv"><animateMotion dur="'+(3.2+n%3*.6)+'s" begin="'+(n*.4)+'s" repeatCount="indefinite"><mpath href="#p'+n+'"/></animateMotion></circle>'}
+function node(p){nodes+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" class="nn"/>'}
+function bind(el,ks){el.onmouseenter=function(){s.querySelectorAll('path').forEach(function(p){if(ks.indexOf(p.getAttribute('data-k'))>-1)p.classList.add('hot')})};el.onmouseleave=function(){s.querySelectorAll('.hot').forEach(function(p){p.classList.remove('hot')})}}
+var bw=document.querySelector('.bw'),dk=document.querySelector('.dk'),a=pt(bw,'l',5),b=pt(bw,'r',5),d1=pt(dk,'l',5),d2=pt(dk,'r',5),c=[a[0]-36,a[1]];
+document.querySelectorAll('.pl').forEach(function(el,i){var e=pt(el,'r',3);path(cv(e,c,.55),'dsh','l'+i);bind(el,['l'+i,'t1'])});
+path('M'+c+' L'+a,'sol','t1');node(c);node(a);
+path(cv(b,d1,.5),'sol','t2');node(b);node(d1);
+node(d2);
+document.querySelectorAll('.rc').forEach(function(el,i){var e=pt(el,'l',3);path(cv(d2,e,.55),'sol','r'+i,1);bind(el,['r'+i,'t2'])});
+s.setAttribute('viewBox','0 0 '+o.width+' '+o.height);s.innerHTML=h+dots+nodes;
+}
+window.addEventListener('resize',draw);
+if(document.fonts)document.fonts.ready.then(draw);
+function play(b){
+var st=document.getElementById("st");tm.forEach(clearTimeout);tm=[];st.innerHTML="";
+b.d.forEach(function(x,i){tm.push(setTimeout(function(){
+var e=document.createElement("div");e.className=x[0];
+if(x[0]=="r"){x[1].split("|").forEach(function(t){var s=document.createElement("span");s.textContent=t;e.appendChild(s)})}else e.textContent=x[1];
+st.appendChild(e)},300+i*750))});
+}
+function detail(id){
+var i=B.findIndex(function(b){return b.id==id});
+if(i<0){map();return}
+var t=T[L],b=bl(B[i]);
+app.innerHTML='<nav class="bc"><a href="#">'+t.arch+'</a><span>/</span><span>'+b.s+'</span><em>'+(i+1)+' '+t.of+' '+B.length+'</em>'+sw()+'</nav><div class="dt"><div><h2>'+b.t+'</h2><p class="ld">'+b.l+'</p>'+b.p.map(function(p){return '<div class="pt"><i>'+p[0]+'</i><div><b>'+p[1]+'</b><span>'+p[2]+'</span></div></div>'}).join("")+'<a class="src" href="'+b.u+'" target="_blank" rel="noopener">'+t.src+'</a></div><div class="win"><div class="wh"><span>'+b.w+'</span><button id="rp">'+t.rp+'</button></div><div id="st"></div></div></div><div class="nv"><button id="pv">←</button><div class="dots">'+B.map(function(x,j){return '<button data-id="'+x.id+'" aria-label="'+x.s+'"'+(j==i?' class="a"':'')+'></button>'}).join("")+'</div><button id="nx">→</button></div>';
+document.getElementById("rp").onclick=function(){play(b)};
+document.getElementById("pv").onclick=function(){go(i-1)};
+document.getElementById("nx").onclick=function(){go(i+1)};
+window.scrollTo(0,0);play(b);
+}
+function go(i){if(i<0||i>=B.length){location.hash="";return}location.hash=B[i].id}
+function route(){document.documentElement.lang=L=="pt"?"pt-BR":"en";var h=location.hash.slice(1);h?detail(h):map()}
+app.addEventListener("click",function(e){var l=e.target.closest("[data-l]");if(l){L=l.getAttribute("data-l");try{localStorage.setItem("snov-lang",L)}catch(x){}route();return}var t=e.target.closest("[data-id]");if(t)location.hash=t.getAttribute("data-id")});
+window.addEventListener("hashchange",route);
+document.addEventListener("keydown",function(e){
+var h=location.hash.slice(1),i=B.findIndex(function(b){return b.id==h});
+if(e.key=="Escape")location.hash="";
+else if(e.key=="ArrowRight")go(i<0?0:i+1);
+else if(e.key=="ArrowLeft"&&i>=0)go(i-1);
+else if(e.key.toLowerCase()=="f"){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(x){}}
+});
+route();
+</script>
+</body>
+</html>
